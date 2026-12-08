@@ -36,6 +36,26 @@ export class CreateProductoDto {
   @IsOptional()
   esDestacado?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  disponible?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  controlarStock?: boolean;
+
+  @IsNumber()
+  @IsOptional()
+  orden?: number;
+
+  @IsArray()
+  @IsOptional()
+  etiquetas?: string[];
+
+  @IsArray()
+  @IsOptional()
+  opciones?: any[];
+
   @IsNumber()
   @IsOptional()
   stock?: number;

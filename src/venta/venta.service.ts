@@ -25,7 +25,13 @@ export class VentaService {
     // No se aceptan pedidos de tiendas sin suscripción vigente
     asegurarTiendaVigente(tienda);
 
-    // Verificar stock y que todos los productos existan
+    if (tienda?.cerradoTemporalmente) {
+      throw new BadRequestException('Este establecimiento se encuentra cerrado temporalmente.');
+    }
+
+    const esMenuDigital = tienda?.tipo === 'MENU_DIGITAL';
+
+    // Verificar stock/disponibilidad y que todos los productos existan
     for (const item of items) {
       const producto = await this.prisma.producto.findUnique({
         where: { id: item.productoId },
@@ -35,7 +41,11 @@ export class VentaService {
         throw new NotFoundException(`Producto con ID ${item.productoId} no encontrado`);
       }
 
-      if (producto.stock < item.cantidad) {
+      if (esMenuDigital || producto.controlarStock === false) {
+        if (producto.disponible === false) {
+          throw new BadRequestException(`El platillo/producto "${producto.nombre}" está agotado por el momento`);
+        }
+      } else if (producto.stock < item.cantidad) {
         throw new BadRequestException(`Stock insuficiente para el producto: ${producto.nombre}`);
       }
     }
@@ -62,11 +72,16 @@ export class VentaService {
           cliente: ventaData.cliente,
           telefono: ventaData.telefono,
           direccion: ventaData.direccion,
+          tipoServicio: ventaData.tipoServicio,
+          numeroMesa: ventaData.numeroMesa,
+          notas: ventaData.notas,
           items: {
             create: items.map(item => ({
               cantidad: item.cantidad,
               precio: item.precio,
               productoId: item.productoId,
+              opcionesSeleccionadas: item.opcionesSeleccionadas,
+              notas: item.notas,
             })),
           },
         },
@@ -80,9 +95,11 @@ export class VentaService {
         },
       });
 
-      // Si la venta está confirmada, actualizar stock
-      if (nuevaVenta.estado === EstadoVenta.CONFIRMADA) {
+      // Si la venta está confirmada y controla stock, actualizar stock
+      if (nuevaVenta.estado === EstadoVenta.CONFIRMADA && !esMenuDigital) {
         for (const item of items) {
+          const prod = await prisma.producto.findUnique({ where: { id: item.productoId }, select: { controlarStock: true } });
+          if (prod && prod.controlarStock === false) continue;
           await prisma.producto.update({
             where: { id: item.productoId },
             data: {

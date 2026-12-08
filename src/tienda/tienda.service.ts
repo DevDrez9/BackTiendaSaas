@@ -188,7 +188,7 @@ export class TiendaService {
       include: {
         plan: true,
         configWeb: { include: { banners: true } },
-        categorias: { select: { id: true, nombre: true } },
+        categorias: { select: { id: true, nombre: true, orden: true }, orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
       },
     });
     return asegurarTiendaVigente(tienda);
@@ -204,7 +204,7 @@ export class TiendaService {
             banners: true
           }
         },
-        categorias: { select: { id: true, nombre: true } },
+        categorias: { select: { id: true, nombre: true, orden: true }, orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
       },
     });
 

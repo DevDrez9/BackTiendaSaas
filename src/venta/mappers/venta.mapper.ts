@@ -8,6 +8,9 @@ export class VentaMapper {
       cliente: venta.cliente,
       telefono: venta.telefono || undefined,
       direccion: venta.direccion || undefined,
+      tipoServicio: venta.tipoServicio || undefined,
+      numeroMesa: venta.numeroMesa || undefined,
+      notas: venta.notas || undefined,
       estado: venta.estado,
       total: Number(venta.total),
       subtotal: Number(venta.subtotal),
@@ -24,6 +27,8 @@ export class VentaMapper {
           id: item.id,
           cantidad: item.cantidad,
           precio: Number(item.precio),
+          opcionesSeleccionadas: item.opcionesSeleccionadas || undefined,
+          notas: item.notas || undefined,
           producto: item.producto ? {
             id: item.producto.id,
             nombre: item.producto.nombre,

@@ -62,9 +62,10 @@ export class CategoriaService {
         productos: true,
         tienda: true,
       },
-      orderBy: {
-        nombre: 'asc',
-      },
+      orderBy: [
+        { orden: 'asc' },
+        { nombre: 'asc' },
+      ],
     });
 
     return categorias.map(categoria => CategoriaMapper.toResponseDto(categoria));
@@ -348,9 +349,10 @@ export class CategoriaService {
         },
         productos: true,
       },
-      orderBy: {
-        nombre: 'asc',
-      },
+      orderBy: [
+        { orden: 'asc' },
+        { nombre: 'asc' },
+      ],
     });
 
     return categorias.map(categoria => CategoriaMapper.toResponseDto(categoria));

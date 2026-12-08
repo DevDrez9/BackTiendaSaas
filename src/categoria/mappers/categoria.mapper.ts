@@ -6,6 +6,7 @@ export class CategoriaMapper {
       id: categoria.id,
       nombre: categoria.nombre,
       descripcion: categoria.descripcion || undefined,
+      orden: categoria.orden ?? 0,
       tiendaId: categoria.tiendaId,
       createdAt: categoria.createdAt,
       updatedAt: categoria.updatedAt,

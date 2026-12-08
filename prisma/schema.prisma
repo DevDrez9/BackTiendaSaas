@@ -44,23 +44,43 @@ model Plan {
   id                        Int        @id @default(autoincrement())
   nombre                    String     @unique // Ej: "Básico", "Avanzado", "Profesional"
   descripcion               String?
+  descripcionMenu           String?
   nivel                     Int        @unique // CLAVE: Aquí defines el nivel
   limiteProductos           Int        @default(20)
   limiteImagenesPorProducto Int        @default(1)
-  precioMensual             Decimal    @default(0) // NUEVO: precio en BOB por mes
+  precioMensual             Decimal    @default(0) // Precio en BOB por mes (Tienda / Catálogo)
+  precioMensualMenu         Decimal    @default(0) // Precio en BOB por mes (Restaurante / Menú Digital)
   tiendas                   Tienda[]
   pagos                     PagoSuscripcion[]
   createdAt                 DateTime   @default(now())
   updatedAt                 DateTime   @updatedAt
 }
 
+enum TipoTienda {
+  CATALOGO
+  MENU_DIGITAL
+}
+
+enum TipoServicio {
+  MESA
+  PARA_LLEVAR
+  DELIVERY
+}
+
 model Tienda {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   nombre      String
   descripcion String?
-  dominio     String   @unique
+  dominio     String     @unique
   ciudad      String?
-  activa      Boolean  @default(true)
+  activa      Boolean    @default(true)
+  tipo        TipoTienda @default(CATALOGO)
+  aceptaMesa         Boolean @default(true)
+  aceptaParaLlevar   Boolean @default(true)
+  aceptaDelivery     Boolean @default(true)
+  horaApertura       String?
+  horaCierre         String?
+  cerradoTemporalmente Boolean @default(false)
   configWebId Int
   configWeb   ConfigWeb @relation(fields: [configWebId], references: [id])
   categorias  Categoria[]
@@ -84,6 +104,7 @@ model Categoria {
   id          Int      @id @default(autoincrement())
   nombre      String
   descripcion String?
+  orden       Int      @default(0)
   tiendaId    Int
   tienda      Tienda   @relation(fields: [tiendaId], references: [id])
   subcategorias Subcategoria[]
@@ -112,6 +133,11 @@ model Producto {
   enOferta       Boolean   @default(false)
   esNuevo        Boolean   @default(false)
   esDestacado    Boolean   @default(false)
+  disponible     Boolean   @default(true)
+  controlarStock Boolean   @default(true)
+  orden          Int       @default(0)
+  etiquetas      Json?
+  opciones       Json?
   stock          Int       @default(0)
   stockMinimo    Int       @default(5)
   sku            String?   @unique
@@ -219,34 +245,39 @@ enum Rol {
 }
 
 model Venta {
-  id          Int         @id @default(autoincrement())
-  numeroVenta String      @unique
-  cliente     String
-  telefono    String?
-  direccion   String?
-  estado      EstadoVenta @default(PENDIENTE)
-  total       Decimal
-  subtotal    Decimal
-  impuestos   Decimal?
-  metodoPago  MetodoPago?
-  tiendaId    Int
-  tienda      Tienda      @relation(fields: [tiendaId], references: [id])
-  items       VentaItem[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id           Int           @id @default(autoincrement())
+  numeroVenta  String        @unique
+  cliente      String
+  telefono     String?
+  direccion    String?
+  tipoServicio TipoServicio?
+  numeroMesa   String?
+  notas        String?       @db.Text
+  estado       EstadoVenta   @default(PENDIENTE)
+  total        Decimal
+  subtotal     Decimal
+  impuestos    Decimal?
+  metodoPago   MetodoPago?
+  tiendaId     Int
+  tienda       Tienda        @relation(fields: [tiendaId], references: [id])
+  items        VentaItem[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   movimientoInventario MovimientoInventario[]
 }
 
 model VentaItem {
-  id         Int      @id @default(autoincrement())
-  cantidad   Int      @default(1)
-  precio     Decimal
-  productoId Int
-  producto   Producto @relation(fields: [productoId], references: [id])
-  ventaId    Int
-  venta      Venta    @relation(fields: [ventaId], references: [id])
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                    Int      @id @default(autoincrement())
+  cantidad              Int      @default(1)
+  precio                Decimal
+  opcionesSeleccionadas Json?
+  notas                 String?
+  productoId            Int
+  producto              Producto @relation(fields: [productoId], references: [id])
+  ventaId               Int
+  venta                 Venta    @relation(fields: [ventaId], references: [id])
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 enum EstadoVenta {

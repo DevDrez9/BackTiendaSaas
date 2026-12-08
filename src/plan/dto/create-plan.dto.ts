@@ -10,6 +10,10 @@ export class CreatePlanDto {
   @IsString()
   descripcion?: string;
 
+  @IsOptional()
+  @IsString()
+  descripcionMenu?: string;
+
   @IsNotEmpty()
   @IsInt()
   @Min(1)
@@ -17,7 +21,22 @@ export class CreatePlanDto {
   nivel: number; // 1, 2, 3, 4, 5...
 
   @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  limiteProductos?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  limiteImagenesPorProducto?: number;
+
+  @IsOptional()
   @IsNumber()
   @Type(() => Number) // Para manejar Decimal de Prisma (aunque el DTO usa Number)
   precioMensual?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  precioMensualMenu?: number;
 }

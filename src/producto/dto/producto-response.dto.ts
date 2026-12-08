@@ -9,6 +9,11 @@ export class ProductoResponseDto {
   enOferta: boolean;
   esNuevo: boolean;
   esDestacado: boolean;
+  disponible: boolean;
+  controlarStock: boolean;
+  orden: number;
+  etiquetas?: string[];
+  opciones?: any[];
   stock: number;
   stockMinimo: number;
   sku?: string;

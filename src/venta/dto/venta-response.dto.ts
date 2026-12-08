@@ -4,6 +4,9 @@ export class VentaResponseDto {
   cliente: string;
   telefono?: string;
   direccion?: string;
+  tipoServicio?: string;
+  numeroMesa?: string;
+  notas?: string;
   estado: string;
   total: number;
   subtotal: number;

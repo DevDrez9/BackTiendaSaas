@@ -1,4 +1,5 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { TipoTienda } from '@prisma/client';
 
 /**
  * Lo único que el DUEÑO puede editar de su tienda.
@@ -20,6 +21,36 @@ export class UpdateMiTiendaDto {
   @IsString()
   @MaxLength(80)
   ciudad?: string;
+
+  @IsOptional()
+  @IsEnum(TipoTienda)
+  tipo?: TipoTienda;
+
+  @IsOptional()
+  @IsBoolean()
+  aceptaMesa?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  aceptaParaLlevar?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  aceptaDelivery?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  horaApertura?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  horaCierre?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  cerradoTemporalmente?: boolean;
 }
 
 export class CambiarDominioDto {

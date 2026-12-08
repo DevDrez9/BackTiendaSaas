@@ -187,9 +187,10 @@ export class ProductoService {
         },
         skip,
         take: limit,
-        orderBy: {
-          createdAt: 'desc',
-        },
+        orderBy: [
+          { orden: 'asc' },
+          { createdAt: 'desc' },
+        ],
       }),
       this.prisma.producto.count({ where }),
     ]);

@@ -87,7 +87,12 @@ export class AuthService {
 
         // Sin plan: la tienda no se publica hasta que pague (ver tienda-vigente.ts)
         const tienda = await tx.tienda.create({
-          data: { nombre, dominio, configWebId: configWeb.id },
+          data: {
+            nombre,
+            dominio,
+            configWebId: configWeb.id,
+            tipo: dto.tipo ?? 'CATALOGO',
+          },
         });
 
         await tx.usuarioTienda.create({

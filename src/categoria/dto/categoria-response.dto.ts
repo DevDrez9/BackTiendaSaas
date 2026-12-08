@@ -4,6 +4,7 @@ export class CategoriaResponseDto {
   id: number;
   nombre: string;
   descripcion?: string;
+  orden: number;
   tiendaId: number;
   createdAt: Date;
   updatedAt: Date;

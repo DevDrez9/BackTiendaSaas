@@ -28,7 +28,7 @@ export class SuscripcionService {
     // Así nunca queda una tienda "pasada" del límite; el dueño decide qué productos borrar antes.
     const tienda = await this.prisma.tienda.findUnique({
       where: { id: tiendaId },
-      select: { limiteProductosPersonalizado: true, _count: { select: { productos: true } } },
+      select: { tipo: true, limiteProductosPersonalizado: true, _count: { select: { productos: true } } },
     });
     if (!tienda) throw new NotFoundException('Tienda no encontrada');
     const limite = tienda.limiteProductosPersonalizado ?? plan.limiteProductos;
@@ -39,7 +39,11 @@ export class SuscripcionService {
       );
     }
 
-    const monto = Number(plan.precioMensual) * meses;
+    const precioUnitario =
+      tienda.tipo === 'MENU_DIGITAL' && Number(plan.precioMensualMenu) > 0
+        ? Number(plan.precioMensualMenu)
+        : Number(plan.precioMensual);
+    const monto = precioUnitario * meses;
     const idempotencyKey = `sub-${tiendaId}-${Date.now()}`;
     const expirationMinutes = 30;
 
